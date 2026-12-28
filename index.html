@@ -305,7 +305,7 @@ function render() {
   for (const para of p.paras)
     html += "<p>" + para.map(s => `<span class="rv" style="--i:${i++}">${s}</span>`).join(" ") + "</p>";
   if (p.sign) html += `<div class="sign rv" style="--i:${i++}">${p.sign}</div>` +
-    `<a class="kiss rv" style="--i:${i++}" id="kiss" target="_blank" rel="noopener" href="https://wa.me/${p.kiss || ""}?text=${encodeURIComponent("I love you too ❤️")}">` +
+    `<a class="kiss rv" style="--i:${i++}" id="kiss" target="_blank" rel="noopener" href="https://wa.me/${p.kiss || ""}">` +
     `<svg class="beat" viewBox="0 0 24 24" aria-hidden="true"><path d="${HEART_PATH}"/></svg>Send Roy a kiss</a>`;
   card.className = "card" + (p.lines ? " lines" : "");
   card.innerHTML = html;
