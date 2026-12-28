@@ -113,6 +113,13 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .portrait-row { display: flex; padding-left: calc(var(--column) - var(--gutter)); margin-top: 4px; }
 .portrait { flex: 1; height: min(64vw, 280px, 32vh); background: var(--surface); overflow: hidden; }
 .portrait video { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; display: block; }
+.portrait { position: relative; }
+.portrait::before { content: "Unwrapping your portrait…"; position: absolute; inset: 0; display: grid; place-items: center;
+  font: 400 12px/1.7 var(--ui); color: var(--sub); animation: wait 1.6s ease-in-out infinite alternate; }
+@keyframes wait { from { opacity: .35; } }
+.portrait video { position: relative; opacity: 0; transition: opacity 1.2s ease; }
+.portrait.ready video { opacity: 1; }
+.portrait.ready::before { display: none; }
 .ticks { display: flex; gap: 5px; padding: 18px var(--margin) 0 var(--column); }
 .ticks i { flex: 1; height: 3px; background: var(--line); }
 .ticks i.on { background: var(--ink); }
@@ -334,6 +341,7 @@ async function loadPortrait(key) {
     const buf = await sealedVideo;
     const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: buf.slice(0, 12) }, key, buf.slice(12));
     $("video").src = URL.createObjectURL(new Blob([plain], { type: "video/mp4" }));
+    $("video").addEventListener("loadeddata", () => document.querySelector(".portrait").classList.add("ready"), { once: true });
     if (!$("letter").hidden) $("video").play().catch(() => {});
   } catch (e) { document.querySelector(".portrait-row").hidden = true; }
 }
