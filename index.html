@@ -25,7 +25,7 @@
   }
 }
 * { box-sizing: border-box; margin: 0; padding: 0; border-radius: 0; }
-html { -webkit-text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; background: var(--bg); }
 body {
   background: var(--bg); color: var(--ink); font-family: var(--ui);
   -webkit-font-smoothing: antialiased; overflow-x: hidden;
@@ -276,7 +276,7 @@ const MUSIC_SRC = "";
 
 // The letter and the video are encrypted. This line is written by
 // private-do-not-upload/seal.mjs; the passcode is the only way to read it.
-const SEALED = {"iter":600000,"salt":"OPbrqHMrs09vEvP+sQeGnw==","iv":"TJrdZlCNeea7mANL","data":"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","video":"hug.sealed?v=my6ku9i9"};
+const SEALED = {"iter":600000,"salt":"tJYQEvITFGHBTKvWMvjmog==","iv":"e5JKQp+L95iWGDFO","data":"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","video":"hug.sealed?v=my6kyapl"};
 let PAGES = [];
 
 const HEART_PATH = "M12 21C5 15.5 2 12 2 8.2 2 5.3 4.2 3 7 3c1.9 0 3.7 1 5 2.8C13.3 4 15.1 3 17 3c2.8 0 5 2.3 5 5.2C22 12 19 15.5 12 21z";
@@ -305,7 +305,7 @@ function render() {
   for (const para of p.paras)
     html += "<p>" + para.map(s => `<span class="rv" style="--i:${i++}">${s}</span>`).join(" ") + "</p>";
   if (p.sign) html += `<div class="sign rv" style="--i:${i++}">${p.sign}</div>` +
-    `<a class="kiss rv" style="--i:${i++}" id="kiss" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent("I love you too ❤️")}">` +
+    `<a class="kiss rv" style="--i:${i++}" id="kiss" target="_blank" rel="noopener" href="https://wa.me/${p.kiss || ""}?text=${encodeURIComponent("I love you too ❤️")}">` +
     `<svg class="beat" viewBox="0 0 24 24" aria-hidden="true"><path d="${HEART_PATH}"/></svg>Send Roy a kiss</a>`;
   card.className = "card" + (p.lines ? " lines" : "");
   card.innerHTML = html;
@@ -388,8 +388,21 @@ async function go(d) {
   turning = false;
 }
 
+// Full screen where the browser allows it (Android and desktop; iPhones do not).
+function fullScreen(on) {
+  try {
+    const el = document.documentElement, d = document;
+    const active = d.fullscreenElement || d.webkitFullscreenElement;
+    const fn = on ? (el.requestFullscreen || el.webkitRequestFullscreen) : (d.exitFullscreen || d.webkitExitFullscreen);
+    if (!fn || on === !!active) return;
+    const r = fn.call(on ? el : d);
+    if (r && r.catch) r.catch(() => {});
+  } catch (e) {}
+}
+
 async function openLetter() {
   $("open").disabled = true;
+  fullScreen(true);
   music.start();
   $("env").classList.add("opening");
   hearts(10);
@@ -407,6 +420,7 @@ async function closeLetter() {
   $("letter").classList.add("out");
   await wait(700);
   $("letter").hidden = true;
+  fullScreen(false);
   $("video").pause();
   music.stop();
   $("env").classList.remove("opening");
