@@ -10,6 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=BIZ+UDPMincho:wght@400;700&family=M+PLUS+1p:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
+@property --wash { syntax: "<percentage>"; inherits: false; initial-value: 230%; }
 /* Fukinsei tokens: eight colours, two faces, no radius, no shadow. */
 :root {
   --bg: #F6F5F1; --ink: #1A1A1A; --sub: #5E5E5E; --line: #DEDCD6;
@@ -31,11 +32,11 @@ body {
   -webkit-font-smoothing: antialiased; overflow-x: hidden;
 }
 button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-button:active { opacity: .85; }
 button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 .app { position: relative; max-width: 430px; margin: 0 auto; min-height: 100vh; min-height: 100dvh; overflow-x: clip; }
-.screen { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; transition: opacity .7s ease; }
+.screen { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; transition: opacity .7s ease, transform .7s cubic-bezier(.5,0,.2,1); }
+.screen.lift { transform: translateY(-48px); }
 .screen[hidden] { display: none; }
 .screen.out { opacity: 0; }
 
@@ -63,24 +64,32 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .sheet {
   inset: 8% 8% 8% 8%; width: auto; height: auto; z-index: 2;
   background: var(--bg); border: 1px solid var(--sub); padding: 12% 10%;
-  transition: transform .9s cubic-bezier(.3,.7,.3,1) .75s;
+  transition: transform .7s ease;
 }
+.opening .sheet { transition: transform .9s cubic-bezier(.3,.7,.3,1) .75s; }
 .sheet i { display: block; height: 1px; background: var(--line); margin-bottom: 9%; }
 .sheet i:nth-child(1) { width: 45%; background: var(--accent); }
 .sheet i:nth-child(4) { width: 70%; }
 .pocket { z-index: 3; }
-.flap { z-index: 4; transform-origin: 50% 0; transition: transform .8s ease .25s, z-index 0s linear .65s; }
+.flap { z-index: 4; transform-origin: 50% 0; transition: transform .7s ease .6s, z-index 0s linear .6s; }
+.opening .flap { transition: transform .8s ease .25s, z-index 0s linear .65s; }
 .env svg { overflow: visible; }
 .env svg * { vector-effect: non-scaling-stroke; stroke: var(--ink); stroke-width: 1; fill: var(--bg); stroke-linejoin: miter; }
 .seal {
   inset: auto; left: 50%; top: 58%; width: 46px; height: 46px; margin: -23px 0 0 -23px; z-index: 5;
-  background: var(--accent); display: grid; place-items: center;
-  transition: transform .35s ease, opacity .35s ease;
+  display: grid; place-items: center;
 }
-.seal svg { width: 20px; height: 20px; }
+.seal b { position: absolute; inset: 0; background: var(--accent); transition: transform .5s cubic-bezier(.3,.7,.3,1) 1.3s, opacity .4s ease 1.3s; }
+.seal .l { clip-path: polygon(0 0, 50% 0, 42% 25%, 56% 50%, 44% 75%, 50% 100%, 0 100%); }
+.seal .r { clip-path: polygon(50% 0, 100% 0, 100% 100%, 50% 100%, 44% 75%, 56% 50%, 42% 25%); }
+.seal svg { width: 20px; height: 20px; position: relative; z-index: 1; transition: opacity .4s ease 1.4s; }
+.opening .seal b, .opening .seal svg { transition-delay: 0s; }
+.opening .seal .l { transform: translate(-18px, 12px) rotate(-24deg); opacity: 0; }
+.opening .seal .r { transform: translate(18px, 12px) rotate(24deg); opacity: 0; }
+.opening .seal svg { opacity: 0; }
+.grow { position: fixed; z-index: 4; background: var(--bg); outline: 1px solid var(--sub); transform-origin: 0 0; pointer-events: none; }
 .env .seal svg path { fill: var(--on-accent); stroke: none; }
 .env .flap polygon { fill: var(--surface); }
-.opening .seal { transform: scale(.2) rotate(45deg); opacity: 0; }
 .opening .flap { transform: rotateX(180deg); z-index: 1; }
 .opening .sheet { transform: translateY(-62%); }
 #cover .only { font: 400 19px/1.6 var(--mincho); padding: 40px var(--margin) 28px var(--column); }
@@ -94,7 +103,9 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .gate-col { flex: 1; padding: 0 var(--margin) 28px 0; }
 .gate-col label { display: block; font: 400 19px/1.6 var(--mincho); margin-bottom: 18px; }
 .gate-col input {
-  width: 100%; height: 56px; padding: 0 16px; background: var(--bg); color: var(--ink);
+  width: 100%; height: 56px; padding: 0 16px; color: var(--ink);
+  background: linear-gradient(var(--accent), var(--accent)) 0 0 / 0 100% no-repeat var(--bg);
+  transition: background-size .5s ease, border-color .3s ease;
   border: 1px solid var(--line); border-left: 3px solid var(--line); outline: none;
   font: 400 20px/1 var(--mincho); letter-spacing: .2em; -webkit-text-security: disc; appearance: none;
 }
@@ -102,6 +113,11 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .gate-col input.has { border-left-color: var(--ink); }
 .gate-msg { min-height: 24px; margin-top: 12px; font: 400 13px/1.7 var(--ui); color: var(--sub); }
 .gate-msg.bad { color: var(--accent); font-weight: 700; }
+.gate-col input.good { background-size: 100% 100%; border-color: var(--accent); }
+.gate-col input.bad { animation: edge .7s ease; }
+@keyframes edge { 20%, 70% { border-left-color: var(--accent); border-left-width: 6px; } }
+#unlock.won svg { animation: won .6s ease; }
+@keyframes won { 40% { transform: scale(1.8); } }
 .gate-col.shake { animation: shake .45s ease; }
 @keyframes shake { 20% { transform: translateX(-8px); } 40% { transform: translateX(7px); } 60% { transform: translateX(-5px); } 80% { transform: translateX(3px); } }
 
@@ -117,12 +133,19 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .portrait::before { content: "Unwrapping your portrait…"; position: absolute; inset: 0; display: grid; place-items: center;
   font: 400 12px/1.7 var(--ui); color: var(--sub); animation: wait 1.6s ease-in-out infinite alternate; }
 @keyframes wait { from { opacity: .35; } }
-.portrait video { position: relative; opacity: 0; transition: opacity 1.2s ease; }
-.portrait.ready video { opacity: 1; }
+.portrait video { position: relative; opacity: 0; }
+.portrait.ready video {
+  opacity: 1; animation: ken 20s ease-in-out infinite alternate, wash 2.6s ease-out both;
+  -webkit-mask-image: radial-gradient(circle at 28% 38%, #000 calc(var(--wash) - 22%), transparent var(--wash)), radial-gradient(circle at 74% 64%, #000 calc(var(--wash) * .8 - 20%), transparent calc(var(--wash) * .8)), radial-gradient(circle at 56% 18%, #000 calc(var(--wash) * .6 - 14%), transparent calc(var(--wash) * .6));
+  mask-image: radial-gradient(circle at 28% 38%, #000 calc(var(--wash) - 22%), transparent var(--wash)), radial-gradient(circle at 74% 64%, #000 calc(var(--wash) * .8 - 20%), transparent calc(var(--wash) * .8)), radial-gradient(circle at 56% 18%, #000 calc(var(--wash) * .6 - 14%), transparent calc(var(--wash) * .6));
+}
+.portrait.washed video { -webkit-mask-image: none; mask-image: none; }
+@keyframes wash { from { --wash: 0%; } to { --wash: 230%; } }
 .portrait.ready::before { display: none; }
 .ticks { display: flex; gap: 5px; padding: 18px var(--margin) 0 var(--column); }
-.ticks i { flex: 1; height: 3px; background: var(--line); }
-.ticks i.on { background: var(--ink); }
+.ticks i { flex: 1; height: 3px; background: var(--line); position: relative; overflow: hidden; }
+.ticks i::after { content: ""; position: absolute; inset: 0; background: var(--ink); transform: scaleX(0); transform-origin: 0 50%; transition: transform .6s ease; }
+.ticks i.on::after { transform: scaleX(1); }
 
 .card { position: relative; flex: 1; padding: 26px var(--margin) 28px var(--column); }
 .ghost {
@@ -153,10 +176,20 @@ span.rv { display: inline; animation-name: fade; }
 .hearts { position: fixed; inset: 0; left: 50%; width: min(100%, 430px); transform: translateX(-50%); pointer-events: none; overflow: hidden; z-index: 5; }
 .hearts svg { position: absolute; bottom: -30px; fill: var(--accent); animation: float linear forwards; }
 @keyframes float {
-  0% { transform: translate(0, 0) rotate(var(--r)); opacity: 0; }
+  0% { transform: translate(0, 0) rotate(var(--r)); opacity: 0; animation-timing-function: ease-in-out; }
   12% { opacity: 1; }
+  25% { transform: translate(var(--sx), -26vh) rotate(calc(var(--r) * -1)); animation-timing-function: ease-in-out; }
+  50% { transform: translate(calc(var(--sx) * -1), -52vh) rotate(var(--r)); animation-timing-function: ease-in-out; }
+  75% { transform: translate(var(--sx), -78vh) rotate(calc(var(--r) * -1)); animation-timing-function: ease-in-out; }
   80% { opacity: 1; }
-  100% { transform: translate(var(--dx), -105vh) rotate(calc(var(--r) * -1)); opacity: 0; }
+  100% { transform: translate(var(--dx), -105vh) rotate(var(--r)); opacity: 0; }
+}
+.hearts svg.fall { bottom: auto; top: -30px; animation-name: fall; }
+@keyframes fall {
+  0% { transform: translate(0, 0) rotate(0); opacity: 1; }
+  33% { transform: translate(var(--sx), 36vh) rotate(calc(var(--r) * 6)); }
+  66% { transform: translate(calc(var(--sx) * -1), 72vh) rotate(calc(var(--r) * 12)); opacity: 1; }
+  100% { transform: translate(var(--dx), 108vh) rotate(calc(var(--r) * 18)); opacity: 0; }
 }
 
 /* ---------- Full motion and icons (a deliberate departure from Fukinsei 1.4) ---------- */
@@ -167,14 +200,34 @@ span.rv { display: inline; animation-name: fade; }
 @keyframes beat { 0%, 100% { transform: scale(1); } 12% { transform: scale(1.22); } 24% { transform: scale(1); } 36% { transform: scale(1.14); } 48% { transform: scale(1); } }
 .cta svg { width: 18px; height: 18px; fill: var(--accent); flex: none; }
 #env { cursor: pointer; }
-.portrait video { animation: ken 20s ease-in-out infinite alternate; }
 @keyframes ken { from { transform: scale(1); } to { transform: scale(1.09) translateY(-1.5%); } }
-.ticks i { transition: background .6s ease; }
-.card { transition: transform .22s ease, opacity .22s ease; }
-.card.leave-l { transform: translateX(-28px); opacity: 0; }
-.card.leave-r { transform: translateX(28px); opacity: 0; }
-.ghost { animation: ghost 1.1s cubic-bezier(.2,.7,.2,1) both; }
-@keyframes ghost { from { transform: translateX(60px); opacity: 0; } }
+.card { transition: transform .26s ease-in, opacity .26s ease-in; transform-origin: 50% 100%; }
+.card.leave-l { transform: translateX(-64px) rotate(-2.5deg); opacity: 0; }
+.card.leave-r { transform: translateX(64px) rotate(2.5deg); opacity: 0; }
+.card.enter-r { animation: enterR .45s cubic-bezier(.2,.7,.2,1) both; }
+.card.enter-l { animation: enterL .45s cubic-bezier(.2,.7,.2,1) both; }
+@keyframes enterR { from { transform: translateX(46px) rotate(1.5deg); opacity: 0; } }
+@keyframes enterL { from { transform: translateX(-46px) rotate(-1.5deg); opacity: 0; } }
+.ghost { animation: ghost .9s cubic-bezier(.2,.7,.2,1) both; }
+@keyframes ghost { from { transform: translateY(var(--from, 46px)); opacity: 0; } }
+.w { display: inline-block; animation: word .6s cubic-bezier(.2,.7,.2,1) both; }
+@keyframes word { from { opacity: 0; transform: translateY(8px); filter: blur(5px); } }
+.card.lines .ico { animation: pulse 1.7s ease-in-out .5s 4; }
+@keyframes pulse { 12% { transform: scale(1.35); } 30% { transform: scale(1); } }
+.card.now * { animation-delay: 0s !important; animation-duration: .25s !important; }
+.sign svg { display: block; width: 100%; height: 32px; overflow: visible; animation: write 2.4s ease-in-out both; }
+.sign text { font: 400 19px var(--mincho); fill: var(--accent); stroke: var(--accent); stroke-width: .6; stroke-dasharray: 120; animation: ink 2.4s ease-in-out both; animation-delay: inherit; }
+@keyframes write { from { clip-path: inset(-10px 100% -10px 0); } to { clip-path: inset(-10px 0 -10px 0); } }
+@keyframes ink { from { stroke-dashoffset: 120; fill-opacity: 0; } 55% { fill-opacity: 0; } to { stroke-dashoffset: 0; fill-opacity: 1; } }
+
+/* Buttons: sink on press, spring back, the glyph leans forward. */
+.cta, .back, .kiss { transition: transform .22s cubic-bezier(.3,1.7,.5,1); }
+.cta:active, .back:active, .kiss:active { transform: scale(.955) translateY(1px); transition-duration: .06s; }
+.cta > :last-child { display: inline-block; transition: transform .25s cubic-bezier(.3,1.7,.5,1); }
+.cta:active > :last-child { transform: translateX(6px); }
+#nextGlyph.fly { animation: fly .45s ease; }
+@keyframes fly { 45% { transform: translateX(20px); opacity: 0; } 46% { transform: translateX(-20px); opacity: 0; } }
+.kiss.sent svg { animation: won .6s ease; }
 .ico { display: block; width: 34px; height: 34px; margin-bottom: 14px; position: relative; z-index: 1; overflow: visible; }
 .ico * { fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round;
   stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 1.6s ease forwards .2s; }
@@ -194,6 +247,7 @@ span.rv { display: inline; animation-name: fade; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .rv { opacity: 1; } .ico * { stroke-dashoffset: 0; }
+  .portrait.ready video { -webkit-mask-image: none; mask-image: none; }
   .hearts { display: none; }
 }
 </style>
@@ -237,7 +291,7 @@ span.rv { display: inline; animation-name: fade; }
           <svg class="flap" viewBox="0 0 100 100" preserveAspectRatio="none">
             <polygon points="0,0 100,0 50,58"/>
           </svg>
-          <div class="seal"><svg viewBox="0 0 24 24"><path d="M12 21C5 15.5 2 12 2 8.2 2 5.3 4.2 3 7 3c1.9 0 3.7 1 5 2.8C13.300 4 15.100 3 17 3c2.800 0 5 2.300 5 5.200C22 12 19 15.500 12 21z"/></svg></div>
+          <div class="seal"><b class="l"></b><b class="r"></b><svg viewBox="0 0 24 24"><path d="M12 21C5 15.5 2 12 2 8.2 2 5.3 4.2 3 7 3c1.9 0 3.7 1 5 2.8C13.300 4 15.100 3 17 3c2.800 0 5 2.300 5 5.200C22 12 19 15.500 12 21z"/></svg></div>
         </div>
       </div>
     </div>
@@ -297,27 +351,57 @@ const wait = ms => new Promise(r => setTimeout(r, reduced ? 0 : ms));
 let page = 0;
 
 
-function render() {
-  const p = PAGES[page], card = $("card");
-  let i = 0, html = `<div class="ghost" aria-hidden="true">${String(page + 1).padStart(2, "0")}</div>`;
+const buzz = pattern => { try { if (navigator.vibrate) navigator.vibrate(pattern); } catch (e) {} };
+
+// Each word gets its own moment; `t.v` is the running clock in milliseconds.
+function words(text, t, step) {
+  return text.split(" ").map(w => {
+    const h = `<span class="w" style="animation-delay:${t.v}ms">${w}</span>`;
+    t.v += step;
+    return h;
+  }).join(" ");
+}
+
+let endTimer;
+function render(dir = 1) {
+  const p = PAGES[page], card = $("card"), t = { v: 350 };
+  clearTimeout(endTimer);
+  let html = `<div class="ghost" aria-hidden="true" style="--from:${dir >= 0 ? 46 : -46}px">${String(page + 1).padStart(2, "0")}</div>`;
   if (p.icon) html += `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${ICONS[p.icon]}</svg>`;
-  if (p.title) html += `<h2 class="rv" style="--i:${i++}">${p.title}</h2>`;
-  for (const para of p.paras)
-    html += "<p>" + para.map(s => `<span class="rv" style="--i:${i++}">${s}</span>`).join(" ") + "</p>";
-  if (p.sign) html += `<div class="sign rv" style="--i:${i++}">${p.sign}</div>` +
-    `<a class="kiss rv" style="--i:${i++}" id="kiss" target="_blank" rel="noopener" href="https://wa.me/${p.kiss || ""}">` +
-    `<svg class="beat" viewBox="0 0 24 24" aria-hidden="true"><path d="${HEART_PATH}"/></svg>Send Roy a kiss</a>`;
+  if (p.title) { html += `<h2>${words(p.title, t, 120)}</h2>`; t.v += 250; }
+  p.paras.forEach((para, k) => {
+    if (p.lines) t.v = 500 + k * 1700;          // each line alone, on the icon's beat
+    html += "<p>" + para.map(s => { const h = words(s, t, p.lines ? 130 : 95); t.v += p.lines ? 0 : 320; return h; }).join(" ") + "</p>";
+    t.v += 380;
+  });
+  if (p.sign) {
+    html += `<div class="sign"><svg role="img" aria-label="${p.sign}" style="animation-delay:${t.v}ms"><text x="0" y="24">${p.sign}</text></svg></div>`;
+    t.v += 2300;
+    html += `<a class="kiss rv" style="animation-delay:${t.v}ms" id="kiss" target="_blank" rel="noopener" href="https://wa.me/${p.kiss || ""}">` +
+      `<svg class="beat" viewBox="0 0 24 24" aria-hidden="true"><path d="${HEART_PATH}"/></svg>Send Roy a kiss</a>`;
+  }
   card.className = "card" + (p.lines ? " lines" : "");
   card.innerHTML = html;
-  [...$("ticks").children].forEach((t, n) => t.classList.toggle("on", n <= page));
+  const st = card.querySelector(".sign text");
+  if (st) {                                     // keep the sign-off on one line on narrow phones
+    const room = card.querySelector(".sign").clientWidth, len = st.getComputedTextLength();
+    if (len > room) st.style.fontSize = (19 * room / len).toFixed(2) + "px";
+  }
+  [...$("ticks").children].forEach((tick, n) => tick.classList.toggle("on", n <= page));
   $("count").textContent = `${page + 1} of ${PAGES.length}`;
   $("back").disabled = page === 0;
   const last = page === PAGES.length - 1;
   $("nextLabel").textContent = last ? "Close letter" : "Continue";
   $("nextGlyph").innerHTML = last ? `<svg viewBox="0 0 24 24"><path d="${HEART_PATH}"/></svg>` : "→";
   window.scrollTo(0, 0);
-  if (p.hearts) setTimeout(() => hearts(22), 1500);
-  const kiss = $("kiss"); if (kiss) kiss.onclick = () => hearts(26);
+  if (p.hearts) endTimer = setTimeout(() => { confetti(30); buzz([15, 70, 15, 70, 30]); }, reduced ? 0 : t.v - 900);
+  const kiss = $("kiss");
+  if (kiss) kiss.onclick = () => {
+    const r = kiss.getBoundingClientRect();
+    kiss.classList.remove("sent"); void kiss.offsetWidth; kiss.classList.add("sent");
+    pop(r.left + 26, r.top + r.height / 2, 16, 70);
+    hearts(10); buzz(25);
+  };
 }
 
 // ---------- Passcode: derive a key from it and try to decrypt the letter.
@@ -357,7 +441,9 @@ $("gateForm").addEventListener("submit", async e => {
     input.value = ""; input.blur();
     loadPortrait(key);
     $("ticks").innerHTML = PAGES.map(() => "<i></i>").join("");
-    $("gate").classList.add("out");
+    input.classList.add("good"); $("unlock").classList.add("won"); buzz([20, 40, 20]);
+    await wait(650);
+    $("gate").classList.add("out", "lift");
     await wait(700);
     $("gate").hidden = true; $("cover").hidden = false;
     hearts(8);
@@ -368,7 +454,8 @@ $("gateForm").addEventListener("submit", async e => {
       ? "This letter cannot be opened in this browser. Open the link in Safari or Chrome."
       : "That passcode is not right. Try again.";
     const col = document.querySelector(".gate-col");
-    col.classList.remove("shake"); void col.offsetWidth; col.classList.add("shake");
+    col.classList.remove("shake"); input.classList.remove("bad"); void col.offsetWidth;
+    col.classList.add("shake"); input.classList.add("bad"); buzz(60);
     input.select();
   } finally {
     $("unlock").disabled = false; $("unlockLabel").textContent = "Unlock";
@@ -382,9 +469,12 @@ async function go(d) {
   if (n < 0 || turning) return;
   if (n >= PAGES.length) return closeLetter();
   turning = true;
-  $("card").classList.add(d > 0 ? "leave-l" : "leave-r");
-  await wait(220);
-  page = n; render();
+  const card = $("card"), glyph = $("nextGlyph");
+  if (d > 0) { glyph.classList.remove("fly"); void glyph.offsetWidth; glyph.classList.add("fly"); }
+  card.classList.add(d > 0 ? "leave-l" : "leave-r");
+  await wait(260);
+  page = n; render(d);
+  card.classList.add(d > 0 ? "enter-r" : "enter-l");
   turning = false;
 }
 
@@ -400,51 +490,91 @@ function fullScreen(on) {
   } catch (e) {}
 }
 
+// The sheet that rises out of the envelope grows until it is the page itself.
+const EASE = "cubic-bezier(.6,0,.2,1)";
+function appBox() {
+  const a = document.querySelector(".app").getBoundingClientRect();
+  return { left: a.left, top: 0, width: a.width, height: innerHeight };
+}
+function makeGrow() {
+  const g = document.createElement("div"), a = appBox();
+  g.className = "grow";
+  Object.assign(g.style, { left: a.left + "px", top: "0", width: a.width + "px", height: a.height + "px" });
+  document.body.appendChild(g);
+  return g;
+}
+function sheetTransform() {
+  const r = document.querySelector(".sheet").getBoundingClientRect(), a = appBox();
+  return `translate(${r.left - a.left}px, ${r.top - a.top}px) scale(${r.width / a.width}, ${r.height / a.height})`;
+}
+function showNow(screen) {           // reveal a screen without its own fade
+  screen.hidden = false; screen.style.transition = "none"; screen.classList.remove("out", "lift");
+  void screen.offsetWidth; screen.style.transition = "";
+}
+
 async function openLetter() {
+  if ($("open").disabled) return;
   $("open").disabled = true;
-  fullScreen(true);
+  fullScreen(true); buzz(30);
   music.start();
   $("env").classList.add("opening");
   hearts(10);
-  await wait(1900);
-  $("cover").classList.add("out");
-  await wait(700);
-  $("cover").hidden = true;
-  $("letter").hidden = false;
-  page = 0; render();
+  await wait(1750);
+  page = 0;
+  if (reduced) {
+    $("cover").hidden = true; $("cover").classList.add("out");
+    showNow($("letter")); render();
+  } else {
+    const g = makeGrow();
+    await g.animate([{ transform: sheetTransform() }, { transform: "none" }], { duration: 750, easing: EASE, fill: "both" }).finished;
+    $("cover").hidden = true; $("cover").classList.add("out");
+    showNow($("letter")); render();
+    g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 600, fill: "both" }).finished.then(() => g.remove());
+  }
   if ($("video").src) $("video").play().catch(() => {});
-  requestAnimationFrame(() => $("letter").classList.remove("out"));
 }
 
 async function closeLetter() {
-  $("letter").classList.add("out");
-  await wait(700);
-  $("letter").hidden = true;
-  fullScreen(false);
+  if (turning) return;
+  turning = true;
+  clearTimeout(endTimer);
+  if (document.fullscreenElement || document.webkitFullscreenElement) { fullScreen(false); await wait(350); }
+  const g = reduced ? null : makeGrow();
+  if (g) await g.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 350, fill: "both" }).finished;
+  $("letter").hidden = true; $("letter").classList.add("out");
   $("video").pause();
-  music.stop();
-  $("env").classList.remove("opening");
-  $("cover").hidden = false;
-  $("open").disabled = false;
+  showNow($("cover"));
   window.scrollTo(0, 0);
-  requestAnimationFrame(() => $("cover").classList.remove("out"));
+  if (g) {                           // the page folds back down into the envelope
+    await g.animate([{ transform: "none" }, { transform: sheetTransform() }], { duration: 750, easing: EASE, fill: "both" }).finished;
+    g.remove();
+  }
+  $("env").classList.remove("opening");
+  music.stop();
+  await wait(1700);                  // sheet down, flap closed, seal re-formed
+  $("open").disabled = false;
+  turning = false;
 }
 
-function hearts(n) {
+function hearts(n, fall) {
   if (reduced) return;
   const box = $("hearts");
   for (let k = 0; k < n; k++) {
     const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-    const size = 10 + Math.random() * 14, dur = 5 + Math.random() * 4;
+    const size = 8 + Math.pow(Math.random(), 1.6) * 24, dur = 5 + Math.random() * 4 + (30 - size) / 8;
     s.setAttribute("viewBox", "0 0 24 24");
+    if (fall) s.setAttribute("class", "fall");
     s.innerHTML = `<path d="${HEART_PATH}"/>`;
     s.style.cssText = `width:${size}px;height:${size}px;left:${6 + Math.random() * 86}%;` +
       `--dx:${(Math.random() * 80 - 40).toFixed(0)}px;--r:${(Math.random() * 40 - 20).toFixed(0)}deg;` +
+      `--sx:${((Math.random() < .5 ? -1 : 1) * (8 + Math.random() * 22)).toFixed(0)}px;` +
       `animation-duration:${dur}s;animation-delay:${(Math.random() * 2.2).toFixed(2)}s`;
     s.addEventListener("animationend", () => s.remove());
     box.appendChild(s);
   }
 }
+
+const confetti = n => hearts(n, true);
 
 // ---------- Music: your track if MUSIC_SRC is set, otherwise a generated piece.
 const music = (() => {
@@ -517,11 +647,11 @@ const music = (() => {
 })();
 
 // A burst of hearts wherever she taps, and a slow trickle the whole time.
-function pop(x, y) {
+function pop(x, y, n = 6, reach = 45) {
   if (reduced) return;
   const box = $("hearts"), r = box.getBoundingClientRect();
-  for (let k = 0; k < 6; k++) {
-    const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"), a = Math.random() * Math.PI * 2, d = 30 + Math.random() * 45;
+  for (let k = 0; k < n; k++) {
+    const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"), a = Math.random() * Math.PI * 2, d = 30 + Math.random() * reach;
     s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("class", "pop");
     s.innerHTML = `<path d="${HEART_PATH}"/>`;
     const size = 10 + Math.random() * 10;
@@ -534,7 +664,10 @@ document.querySelector(".app").addEventListener("pointerdown", e => {
   if (!e.target.closest("button, a")) pop(e.clientX, e.clientY);
 });
 setInterval(() => { if (!document.hidden && $("gate").hidden) hearts(1); }, 1500);
-$("env").onclick = () => { if (!$("open").disabled) openLetter(); };
+$("env").onclick = openLetter;
+$("video").addEventListener("animationend", e => { if (e.animationName === "wash") document.querySelector(".portrait").classList.add("washed"); });
+// A tap on the page shows the rest of its words at once, for a faster reader.
+$("card").addEventListener("click", e => { if (!e.target.closest("a")) $("card").classList.add("now"); });
 $("open").onclick = openLetter;
 $("next").onclick = () => go(1);
 $("back").onclick = () => go(-1);
